@@ -7,7 +7,7 @@ void Ram_reset(Ram *ram) {
     Memory_release(ram->memory);  
   }
 
-  u32 size = 512 * 1024 * 1024;
+  u32 size = MEMORY_MAP_RAM_END - MEMORY_MAP_RAM_BASE + 1;
   ram->memory = Memory_request(size);
   memset(ram->memory, 0, size);
 

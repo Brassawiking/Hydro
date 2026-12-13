@@ -30,11 +30,10 @@ u32 Bus_read32(Bus *bus, u32 address) {
   if (address == MEMORY_MAP_JOY_JOY0_DOWN) return Joy_read_JOY0_DOWN(bus->joy);
   if (address == MEMORY_MAP_JOY_JOY0_UP) return Joy_read_JOY0_UP(bus->joy);
 
-  return 0;
-  // return (u32)Bus_read8(bus, address)
-  //   | ((u32)Bus_read8(bus, address + 1) << 8)
-  //   | ((u32)Bus_read8(bus, address + 2) << 16)
-  //   | ((u32)Bus_read8(bus, address + 3) << 24);
+  return (u32)Bus_read8(bus, address)
+    | ((u32)Bus_read8(bus, address + 1) << 8)
+    | ((u32)Bus_read8(bus, address + 2) << 16)
+    | ((u32)Bus_read8(bus, address + 3) << 24);
 }
 
 void Bus_write8(Bus *bus, u32 address, u8 value) {

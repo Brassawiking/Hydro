@@ -11,7 +11,6 @@ _start:
 
   # Initialize stack (16-byte aligned)
   la sp, _stack_top
-  andi sp, sp, -16
 
   # Copy .data from ROM to RAM
   la t0, _data_load
