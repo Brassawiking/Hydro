@@ -42,11 +42,13 @@
 #include "platform/win/string.h"
 #include "platform/win/crash.h"
 #include "platform/win/resources.h"
-#include "platform/win/storage.h"
-#include "platform/win/input.h"
-#include "platform/win/graphics.h"
-#include "platform/win/messages.h"
-#include "platform/win/api.h"
+#include "platform/win/opengl.h"
+
+#include "platform/win/api/storage.h"
+#include "platform/win/api/input.h" 
+#include "platform/win/messages.h" // TODO: Denna ligger fel i beroende-grafen
+#include "platform/win/api/graphics.h"
+#include "platform/win/api/platform.h"
 
 typedef struct {
   string_utf8 romPath;

@@ -5,6 +5,8 @@ struct GraphicsApiContext {
   u32 height;
 
   HGLRC glrc;
+  u32 texture;
+  u32 fbo;
 };
 
 void Win_drawRectangle(
@@ -32,14 +34,60 @@ void Win_drawRectangle(
   glEnd();
 }
 
-void Win_renderScreen(GraphicsApi *api) { // TODO: Döp om till att bli mer korrekt
-  SwapBuffers(api->context->hdc);
-  //BitBlt(api->context->hdc, 0, 0, api->context->width, api->context->height, api->context->memDC, 0, 0, SRCCOPY);
+void win_setRenderProjection(u32 width, u32 height) {
+  glViewport(0, 0, width, height);
+
+  glMatrixMode(GL_PROJECTION);
+  glLoadIdentity();
+  glOrtho(0, width, height, 0, -1, 1);
+
+  glMatrixMode(GL_MODELVIEW);
+  glLoadIdentity();
 }
 
-void Win_swapBuffer(GraphicsApi *api) { // TODO: Döp om till att bli mer korrekt
+void Win_renderScreen(GraphicsApi *api) {
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  glViewport(0, 0, api->context->width, api->context->height);
+
+  glMatrixMode(GL_PROJECTION);
+  glLoadIdentity();
+  glOrtho(0, api->context->width, api->context->height, 0, -1, 1);
+
+  glMatrixMode(GL_MODELVIEW);
+  glLoadIdentity();
+  glTranslatef(200.0f, -200.0f, 0.0f);
+
+  glClearColor(1.0f, 0.0f, 1.0f, 1.0f);
+  glClear(GL_COLOR_BUFFER_BIT);
+
+  glColor4f(1, 1, 1, 1);
+  glEnable(GL_TEXTURE_2D);
+  glBegin(GL_QUADS);
+    glTexCoord2f(0, 1);
+    glVertex2f(0, 0);
+
+    glTexCoord2f(1, 1);
+    glVertex2f(2048, 0);
+
+    glTexCoord2f(1, 0);
+    glVertex2f(2048, 2048);
+
+    glTexCoord2f(0, 0);
+    glVertex2f(0, 2048);
+  glEnd();
+  glDisable(GL_TEXTURE_2D);
+
+  glBindFramebuffer(GL_FRAMEBUFFER, api->context->fbo);
+  win_setRenderProjection(2048, 2048);
+}
+
+void Win_swapBuffer(GraphicsApi *api) {
   DwmFlush();
-  //SwapBuffers(api->context->hdc);
+  SwapBuffers(api->context->hdc);
+
+  // // Temp clear render texture
+  // glClearColor(0.0f, 1.0f, 0.0f, 1.0f);
+  // glClear(GL_COLOR_BUFFER_BIT);
 }
 
 void Win_drawDebugText(GraphicsApi *api, s32 x, s32 y, const char* fmt, ...) {
@@ -80,17 +128,22 @@ s32 Win_createGraphicsApiContext(GraphicsApi *api, HWND handle, u32 width, u32 h
 
   int pixelFormat = ChoosePixelFormat(hdc, &pfd);
   SetPixelFormat(hdc, pixelFormat, &pfd);
-  HGLRC glrc = wglCreateContext(hdc);
-  wglMakeCurrent(hdc, glrc);
 
-  glViewport(0, 0, width, height);
+  HGLRC glrc = createOpenGLContext(hdc);
+  u32 texture;
+  u32 fbo;
 
-  glMatrixMode(GL_PROJECTION);
-  glLoadIdentity();
-  glOrtho(0, width, height, 0, -1, 1);
+  glGenTextures(1, &texture);
+  glBindTexture(GL_TEXTURE_2D, texture);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB565, 2048, 2048, 0, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, NULL);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-  glMatrixMode(GL_MODELVIEW);
-  glLoadIdentity();
+  glGenFramebuffers(1, &fbo);
+  glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+
+  win_setRenderProjection(2048, 2048);
 
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -102,6 +155,8 @@ s32 Win_createGraphicsApiContext(GraphicsApi *api, HWND handle, u32 width, u32 h
   context->height = height;
 
   context->glrc = glrc;
+  context->texture = texture;
+  context->fbo = fbo;
 
   api->context = context;
   return 0;
