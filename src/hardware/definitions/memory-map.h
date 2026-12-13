@@ -1,0 +1,16 @@
+typedef enum {
+    // ROM: 2048 MB
+  MEMORY_MAP_ROM_BASE = 0x00000000,
+  MEMORY_MAP_ROM_END  = 0x7FFFFFFF,
+
+  // RAM: 512 MB
+  MEMORY_MAP_RAM_BASE = 0x80000000,
+  MEMORY_MAP_RAM_END  = 0x9FFFFFFF,
+
+  MEMORY_MAP_VPU_DRAW_COMMAND = 0xB0000000, // TODO: Flytta längre ifrån slutet ifall stacken växer förbi? Dock har det ju krockat med heapen vid här laget då också.
+  MEMORY_MAP_VPU_FRAME_COUNTER = 0xB0000004,
+  
+  MEMORY_MAP_JOY_JOY0_PRESSED = 0xC0000000,
+  MEMORY_MAP_JOY_JOY0_DOWN = 0xC0000004,
+  MEMORY_MAP_JOY_JOY0_UP = 0xC0000008
+} MemoryMap;
