@@ -1,6 +1,5 @@
 .section .text.init
 .global _start
-.global _halt
 
 _start:
   # Initialize global pointer

@@ -17,23 +17,25 @@ u16 Bus_read16(Bus *bus, u32 address) {
 }
 
 u32 Bus_read32(Bus *bus, u32 address) {
-  if (address < MEMORY_MAP_RAM_BASE - 4) {
+  if (address < MEMORY_MAP_ROM_END - 3) {
     return (u32)Bus_read8(bus, address)
       | ((u32)Bus_read8(bus, address + 1) << 8)
       | ((u32)Bus_read8(bus, address + 2) << 16)
       | ((u32)Bus_read8(bus, address + 3) << 24);
   }
 
-  if (address == MEMORY_MAP_VPU_DRAW_COMMAND) return Vpu_read_DRAW_COMMAND(bus->vpu);
-  if (address == MEMORY_MAP_VPU_FRAME_COUNTER) return Vpu_read_FRAME_COUNTER(bus->vpu);
-  if (address == MEMORY_MAP_JOY_JOY0_PRESSED) return Joy_read_JOY0_PRESSED(bus->joy);
-  if (address == MEMORY_MAP_JOY_JOY0_DOWN) return Joy_read_JOY0_DOWN(bus->joy);
-  if (address == MEMORY_MAP_JOY_JOY0_UP) return Joy_read_JOY0_UP(bus->joy);
-
-  return (u32)Bus_read8(bus, address)
-    | ((u32)Bus_read8(bus, address + 1) << 8)
-    | ((u32)Bus_read8(bus, address + 2) << 16)
-    | ((u32)Bus_read8(bus, address + 3) << 24);
+  switch (address) {
+    case MEMORY_MAP_VPU_DRAW_COMMAND: return Vpu_read_DRAW_COMMAND(bus->vpu);
+    case MEMORY_MAP_VPU_FRAME_COUNTER: return Vpu_read_FRAME_COUNTER(bus->vpu);
+    case MEMORY_MAP_JOY_JOY0_PRESSED: return Joy_read_JOY0_PRESSED(bus->joy);
+    case MEMORY_MAP_JOY_JOY0_DOWN: return Joy_read_JOY0_DOWN(bus->joy);
+    case MEMORY_MAP_JOY_JOY0_UP: return Joy_read_JOY0_UP(bus->joy);
+    default:
+      return (u32)Bus_read8(bus, address)
+        | ((u32)Bus_read8(bus, address + 1) << 8)
+        | ((u32)Bus_read8(bus, address + 2) << 16)
+        | ((u32)Bus_read8(bus, address + 3) << 24);
+  }
 }
 
 void Bus_write8(Bus *bus, u32 address, u8 value) {
@@ -49,15 +51,14 @@ void Bus_write16(Bus *bus, u32 address, u16 value) {
 }
 
 void Bus_write32(Bus *bus, u32 address, u32 value) {
-  if (address == MEMORY_MAP_VPU_DRAW_COMMAND) {
-    Vpu_write_DRAW_COMMAND(bus->vpu, value);
-    return;
+  switch (address) {
+    case MEMORY_MAP_VPU_DRAW_COMMAND: return Vpu_write_DRAW_COMMAND(bus->vpu, value);
+    default: 
+      Bus_write8(bus, address, (u8)value);
+      Bus_write8(bus, address + 1, (u8)(value >> 8));
+      Bus_write8(bus, address + 2, (u8)(value >> 16));
+      Bus_write8(bus, address + 3, (u8)(value >> 24));
   }
-
-  Bus_write8(bus, address, (u8)value);
-  Bus_write8(bus, address + 1, (u8)(value >> 8));
-  Bus_write8(bus, address + 2, (u8)(value >> 16));
-  Bus_write8(bus, address + 3, (u8)(value >> 24));
 }
 
 Bus Bus_create(Ram *ram, Vpu *vpu, Joy *joy) {

@@ -56,9 +56,9 @@ SECTIONS
   /* Memory boundaries */
 
   _ram_start = ORIGIN(RAM);
-  _ram_end = ORIGIN(RAM) + LENGTH(RAM);
+  _ram_end = ORIGIN(RAM) + LENGTH(RAM) - 1;
 
-  _stack_top = _ram_end;
+  _stack_top = _ram_end + 1;
   _stack_bottom = _bss_end;
 
   /DISCARD/ :

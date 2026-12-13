@@ -3,6 +3,7 @@ typedef struct {
 } Ram;
 
 void Ram_reset(Ram *ram) {
+  Log_info();
   if (ram->memory) {
     Memory_release(ram->memory);  
   }
@@ -11,11 +12,9 @@ void Ram_reset(Ram *ram) {
   ram->memory = Memory_request(size);
   memset(ram->memory, 0, size);
 
-
   if (ram->memory) {
-    printf("Memory OK\n");
+    Log_info("%u MiB", size / (1024 * 1024));
   }
-
 }
 
 void Ram_disable(Ram *ram) {
