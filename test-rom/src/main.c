@@ -3,11 +3,13 @@
 #include "../../src/types/gamepad.h"
 #include "../../src/hardware/definitions/memory-map.h"
 
-#define VPU_DRAW_COMMAND (*(volatile u32 *)MEMORY_MAP_VPU_DRAW_COMMAND)
-#define VPU_FRAME_COUNTER (*(volatile u32 *)MEMORY_MAP_VPU_FRAME_COUNTER)
-#define JOY_JOY0_PRESSED (*(volatile u32 *)MEMORY_MAP_JOY_JOY0_PRESSED)
-#define JOY_JOY0_DOWN (*(volatile u32 *)MEMORY_MAP_JOY_JOY0_DOWN)
-#define JOY_JOY0_UP (*(volatile u32 *)MEMORY_MAP_JOY_JOY0_UP)
+#define MMIO_REGISTER(address) (*(volatile u32 *)(address))
+
+#define VPU_DRAW_COMMAND MMIO_REGISTER(MEMORY_MAP_VPU_DRAW_COMMAND)
+#define VPU_FRAME_COUNTER MMIO_REGISTER(MEMORY_MAP_VPU_FRAME_COUNTER)
+#define JOY_JOY0_PRESSED MMIO_REGISTER(MEMORY_MAP_JOY_JOY0_PRESSED)
+#define JOY_JOY0_DOWN MMIO_REGISTER(MEMORY_MAP_JOY_JOY0_DOWN)
+#define JOY_JOY0_UP MMIO_REGISTER(MEMORY_MAP_JOY_JOY0_UP)
 
 #define STAR_COUNT 3000
 
@@ -21,16 +23,16 @@ u32 Random() { // TODO: Kanske lägga till hårdvaru-stöd för att få random s
 }
 
 void Draw(
-  s16 x0, s16 y0, 
-  s16 x1, s16 y1, 
-  s16 x2, s16 y2, 
+  s16 x0, s16 y0,
+  s16 x1, s16 y1,
+  s16 x2, s16 y2,
   s16 x3, s16 y3,
   u32 color
 ) {
   // VPU_DRAW_COMMAND = ((u32)x0 & 0xFFFF) << 16 | ((u32)y0 & 0xFFFF);
   // VPU_DRAW_COMMAND = ((u32)x0 & 0xFFFF) << 16 | ((u32)y0 & 0xFFFF);
   // VPU_DRAW_COMMAND; // Testing command reset
-  
+
   VPU_DRAW_COMMAND = ((u32)x0 & 0xFFFF) << 16 | ((u32)y0 & 0xFFFF);
   VPU_DRAW_COMMAND = ((u32)x1 & 0xFFFF) << 16 | ((u32)y1 & 0xFFFF);
   VPU_DRAW_COMMAND = ((u32)x2 & 0xFFFF) << 16 | ((u32)y2 & 0xFFFF);
@@ -103,7 +105,7 @@ void update(GameState *state) {
   }
   if (inputPress.up || inputDown.help || inputUP.help) {
     state->playerY -= 5;
-  } 
+  }
   if (inputPress.down || inputDown.yes || inputUP.yes) {
     state->playerY += 5;
   }
@@ -134,10 +136,10 @@ void render(GameState *state) {
     Star star = state->stars[i];
     // TODO: Undersök varför höjd och bredd får olika udda/jämnt antal pixlar
     Draw(
-      star.x, star.y - star.size, 
-      star.x + star.size, star.y, 
-      star.x, star.y + star.size, 
-      star.x - star.size, star.y, 
+      star.x, star.y - star.size,
+      star.x + star.size, star.y,
+      star.x, star.y + star.size,
+      star.x - star.size, star.y,
       Random() | 0x80
     );
   }
