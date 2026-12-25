@@ -3,18 +3,18 @@ typedef struct GraphicsApi GraphicsApi;
 struct GraphicsApi {
   GraphicsApiContext *context;
   void (*drawRectangle)(
-    GraphicsApi *api, 
-    s32 x0, 
-    s32 y0, 
-    s32 x1, 
-    s32 y1, 
-    s32 x2, 
-    s32 y2, 
-    s32 x3, 
-    s32 y3, 
-    u8 r, 
-    u8 g, 
-    u8 b, 
+    GraphicsApi *api,
+    s32 x0,
+    s32 y0,
+    s32 x1,
+    s32 y1,
+    s32 x2,
+    s32 y2,
+    s32 x3,
+    s32 y3,
+    u8 r,
+    u8 g,
+    u8 b,
     u8 a
   );
   void (*renderScreen)(GraphicsApi *api);
@@ -40,7 +40,7 @@ typedef struct PlatformApiContext PlatformApiContext;
 typedef struct PlatformApi PlatformApi;
 struct PlatformApi {
   PlatformApiContext *context;
- 
+
   GraphicsApi graphics;
   InputApi input;
   StorageApi storage;

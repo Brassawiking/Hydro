@@ -1,3 +1,5 @@
-#include "resources.h"
+#include "resources/index.h"
 
-IDI_APP_ICON ICON "icon.ico"
+RESOURCE_APP_ICON ICON "resources/icon.ico"
+RESOURCE_COMPOSITOR_VERTEX_SHADER RCDATA "resources/compositor.vert"
+RESOURCE_COMPOSITOR_FRAGMENT_SHADER RCDATA "resources/compositor.frag"

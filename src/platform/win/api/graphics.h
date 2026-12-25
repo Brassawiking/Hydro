@@ -7,21 +7,22 @@ struct GraphicsApiContext {
   HGLRC glrc;
   u32 texture;
   u32 fbo;
+  u32 program;
 };
 
 void Win_drawRectangle(
-  GraphicsApi *api, 
-  s32 x0, 
-  s32 y0, 
-  s32 x1, 
-  s32 y1, 
-  s32 x2, 
-  s32 y2, 
-  s32 x3, 
-  s32 y3, 
-  u8 r, 
-  u8 g, 
-  u8 b, 
+  GraphicsApi *api,
+  s32 x0,
+  s32 y0,
+  s32 x1,
+  s32 y1,
+  s32 x2,
+  s32 y2,
+  s32 x3,
+  s32 y3,
+  u8 r,
+  u8 g,
+  u8 b,
   u8 a
 ) {
   glColor4ub(r, g, b, a);
@@ -46,6 +47,9 @@ void win_setRenderProjection(u32 width, u32 height) {
 }
 
 void Win_renderScreen(GraphicsApi *api) {
+  glUseProgram(api->context->program);
+  glUniform1i(glGetUniformLocation(api->context->program, "compositeTexture"), 0);
+
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
   glViewport(0, 0, api->context->width, api->context->height);
 
@@ -64,19 +68,20 @@ void Win_renderScreen(GraphicsApi *api) {
   glEnable(GL_TEXTURE_2D);
   glBegin(GL_QUADS);
     glTexCoord2f(0, 1);
-    glVertex2f(0, 0);
+    glVertex2f(-1, 1);
 
     glTexCoord2f(1, 1);
-    glVertex2f(2048, 0);
+    glVertex2f(1, 1);
 
     glTexCoord2f(1, 0);
-    glVertex2f(2048, 2048);
+    glVertex2f(1, -1);
 
     glTexCoord2f(0, 0);
-    glVertex2f(0, 2048);
+    glVertex2f(-1, -1);
   glEnd();
   glDisable(GL_TEXTURE_2D);
 
+  glUseProgram(0);
   glBindFramebuffer(GL_FRAMEBUFFER, api->context->fbo);
   win_setRenderProjection(2048, 2048);
 }
@@ -129,7 +134,7 @@ s32 Win_createGraphicsApiContext(GraphicsApi *api, HWND handle, u32 width, u32 h
   int pixelFormat = ChoosePixelFormat(hdc, &pfd);
   SetPixelFormat(hdc, pixelFormat, &pfd);
 
-  HGLRC glrc = createOpenGLContext(hdc);
+  HGLRC glrc = Win_createOpenGLContext(hdc);
   u32 texture;
   u32 fbo;
 
@@ -148,6 +153,17 @@ s32 Win_createGraphicsApiContext(GraphicsApi *api, HWND handle, u32 width, u32 h
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+  Win_TextResource vertexSource = Win_getTextResource(RESOURCE_COMPOSITOR_VERTEX_SHADER);
+  GLuint vertexShader = Win_compileShader(GL_VERTEX_SHADER, vertexSource.text, vertexSource.size);
+
+  Win_TextResource fragmentSource = Win_getTextResource(RESOURCE_COMPOSITOR_FRAGMENT_SHADER);
+  GLuint fragmentShader = Win_compileShader(GL_FRAGMENT_SHADER, fragmentSource.text, fragmentSource.size);
+
+  GLuint program = Win_createShaderProgram(vertexShader, fragmentShader);
+
+  glDeleteShader(vertexShader);
+  glDeleteShader(fragmentShader);
+
   GraphicsApiContext *context = Memory_request(sizeof(GraphicsApiContext));
   context->handle = handle;
   context->hdc = hdc;
@@ -157,6 +173,7 @@ s32 Win_createGraphicsApiContext(GraphicsApi *api, HWND handle, u32 width, u32 h
   context->glrc = glrc;
   context->texture = texture;
   context->fbo = fbo;
+  context->program = program;
 
   api->context = context;
   return 0;

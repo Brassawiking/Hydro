@@ -44,8 +44,10 @@
 #include "platform/win/resources.h"
 #include "platform/win/opengl.h"
 
+#include "platform/win/resources/index.h"
+
 #include "platform/win/api/storage.h"
-#include "platform/win/api/input.h" 
+#include "platform/win/api/input.h"
 #include "platform/win/messages.h" // TODO: Denna ligger fel i beroende-grafen
 #include "platform/win/api/graphics.h"
 #include "platform/win/api/platform.h"
@@ -59,7 +61,7 @@ Options parseArguments() {
 
   s32 argc;
   LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
-  
+
   if (argc >= 2) {
     options.romPath = Win_convertWideToUtf8(argv[1]);
   }

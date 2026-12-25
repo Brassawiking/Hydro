@@ -14,7 +14,7 @@ void Win_init(PlatformApi *api) {
   SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
 
   HINSTANCE instance = GetModuleHandle(NULL);
-  HICON appIcon = LoadIconA(instance, MAKEINTRESOURCEA(IDI_APP_ICON));
+  HICON appIcon = LoadIconA(instance, MAKEINTRESOURCEA(RESOURCE_APP_ICON));
 
   Win_InitMessageHandlers(instance, appIcon);
   CoInitializeEx(NULL, COINIT_APARTMENTTHREADED); // Läs på om hur COM funkar
@@ -24,12 +24,12 @@ void Win_init(PlatformApi *api) {
     "ProjectHydro_Background",
     "Project Hydro tray icon",
     0,
-    0, 
     0,
-    0, 
     0,
-    NULL, 
-    NULL, 
+    0,
+    0,
+    NULL,
+    NULL,
     instance,
     NULL
   );
@@ -100,12 +100,12 @@ void Win_startSession(PlatformApi *api, u32 width, u32 height) {
     "ProjectHydro_Session",
     "Project Hydro",
     WS_OVERLAPPEDWINDOW,
-    (GetSystemMetrics(SM_CXSCREEN) - windowWidth) / 2, 
+    (GetSystemMetrics(SM_CXSCREEN) - windowWidth) / 2,
     (GetSystemMetrics(SM_CYSCREEN) - windowHeight) / 2,
-    windowWidth, 
+    windowWidth,
     windowHeight,
-    NULL, 
-    NULL, 
+    NULL,
+    NULL,
     api->context->instance,
     NULL
   );
